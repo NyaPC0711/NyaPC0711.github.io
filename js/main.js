@@ -8,13 +8,34 @@
     const homeProfile = document.querySelector(".profile");
     const musicPage = document.getElementById("musicPage");
     const bgSwitcher = document.querySelector(".bg-switcher");
+    const mainFrame = document.querySelector(".main-frame");
 
     const backdrop = document.getElementById("backdrop");
+    const backgroundLayers = backdrop
+        ? Array.from(backdrop.querySelectorAll(".backdrop-layer"))
+        : [];
     const toast = document.getElementById("toast");
     const dots = Array.from(document.querySelectorAll(".bg-dot"));
 
     const BG_KEY = "nyapc-background";
     let toastTimer = 0;
+    let pageLock = false;
+    let pendingPage = null;
+
+    function onceAnimationEnd(element, animationName, callback) {
+        if (!element) {
+            callback();
+            return;
+        }
+
+        const handler = (event) => {
+            if (event.animationName !== animationName) return;
+            element.removeEventListener("animationend", handler);
+            callback();
+        };
+
+        element.addEventListener("animationend", handler);
+    }
 
     function setMenuCollapsed(collapsed) {
         body.classList.toggle("menu-collapsed", collapsed);
@@ -37,22 +58,23 @@
     }
 
     function setPage(page) {
+        if (page !== "home" && page !== "music") return;
+        if (page === body.dataset.page && !pageLock) return;
+
+        if (pageLock) {
+            pendingPage = page;
+            return;
+        }
+
+        applyPage(page);
+    }
+
+    function applyPage(page) {
+        pageLock = true;
+
         const isMusic = page === "music";
-
-        if (homeProfile) {
-            homeProfile.hidden = isMusic;
-            homeProfile.style.display = isMusic ? "none" : "";
-        }
-
-        if (musicPage) {
-            musicPage.hidden = !isMusic;
-            musicPage.style.display = isMusic ? "" : "none";
-        }
-
-        if (bgSwitcher) {
-            bgSwitcher.hidden = isMusic;
-            bgSwitcher.style.display = isMusic ? "none" : "";
-        }
+        const nextContent = isMusic ? musicPage : homeProfile;
+        const currentContent = isMusic ? homeProfile : musicPage;
 
         body.dataset.page = page;
 
@@ -62,16 +84,79 @@
             item.classList.toggle("active", active);
         });
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+        const finish = () => {
+            pageLock = false;
+
+            if (pendingPage && pendingPage !== body.dataset.page) {
+                const next = pendingPage;
+                pendingPage = null;
+                setPage(next);
+            }
+        };
+
+        const reveal = (didSwitch) => {
+            if (bgSwitcher) {
+                bgSwitcher.hidden = isMusic;
+                bgSwitcher.style.display = isMusic ? "none" : "";
+            }
+
+            if (nextContent) {
+                nextContent.hidden = false;
+                nextContent.style.display = "";
+                nextContent.classList.add("page-entering");
+            }
+
+            if (didSwitch && mainFrame) {
+                mainFrame.classList.remove("frame-leaving");
+                mainFrame.classList.add("frame-entering");
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+            onceAnimationEnd(nextContent, "page-enter", () => {
+                if (mainFrame) {
+                    mainFrame.classList.remove("frame-entering");
+                }
+                finish();
+            });
+        };
+
+        if (currentContent && !currentContent.hidden) {
+            currentContent.classList.add("page-leaving");
+
+            if (mainFrame) {
+                mainFrame.classList.remove("frame-entering");
+                mainFrame.classList.add("frame-leaving");
+            }
+
+            onceAnimationEnd(currentContent, "page-leave", () => {
+                currentContent.classList.remove("page-leaving");
+                currentContent.hidden = true;
+                currentContent.style.display = "none";
+                reveal(true);
+            });
+        } else {
+            reveal(false);
+        }
     }
 
     function setBackground(path, save) {
         if (!path || !backdrop) return;
 
-        backdrop.style.backgroundImage = `url("${path}")`;
+        const activeLayer = backgroundLayers.find((layer) =>
+            layer.classList.contains("is-active")
+        );
+        const nextLayer = backgroundLayers.find((layer) => layer !== activeLayer);
+
+        if (activeLayer && nextLayer && activeLayer.dataset.bg !== path) {
+            nextLayer.style.backgroundImage = `url("${path}")`;
+            nextLayer.dataset.bg = path;
+            nextLayer.classList.add("is-active");
+            activeLayer.classList.remove("is-active");
+        }
 
         dots.forEach((dot) => {
             const active = dot.dataset.bg === path;
@@ -89,6 +174,14 @@
             }
         }
     }
+
+    [homeProfile, musicPage].forEach((page) => {
+        page?.addEventListener("animationend", (event) => {
+            if (event.animationName === "page-enter") {
+                page.classList.remove("page-entering");
+            }
+        });
+    });
 
     if (menuToggle) {
         menuToggle.addEventListener("click", () => {

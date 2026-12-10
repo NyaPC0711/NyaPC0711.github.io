@@ -113,17 +113,98 @@ img {
     inset: -48px;
     z-index: 0;
 
-    background-image:
-            var(--page-bg),
-            linear-gradient(135deg, #a9c0d8 0%, #e6d7c9 55%, #c9b8a8 100%);
+    overflow: hidden;
+    background: linear-gradient(135deg, #a9c0d8 0%, #e6d7c9 55%, #c9b8a8 100%);
+}
+
+.backdrop-layer {
+    position: absolute;
+    inset: 0;
 
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
 
     filter: blur(1.2px) brightness(1.02) saturate(1.03);
+    transform: scale(1.06);
+    opacity: 0;
+    transition:
+        opacity 1100ms var(--ease),
+        transform 1600ms var(--ease);
+}
+
+.backdrop-layer-a {
+    background-image: var(--page-bg);
+}
+
+.backdrop-layer.is-active {
+    opacity: 1;
     transform: scale(1.02);
 }
+
+.profile.page-entering,
+.music-page.page-entering {
+    animation: page-enter 460ms var(--ease) both;
+}
+
+.profile.page-leaving,
+.music-page.page-leaving {
+    animation: page-leave 280ms var(--ease) both;
+}
+
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes page-leave {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+.main-frame.frame-leaving {
+    animation: frame-leave 280ms var(--ease) both;
+}
+
+.main-frame.frame-entering {
+    animation: frame-enter 460ms var(--ease) both;
+}
+
+@keyframes frame-leave {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.5;
+    }
+}
+
+@keyframes frame-enter {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* 注：已移除 prefers-reduced-motion 的 1ms 覆盖，确保切换时渐变效果始终可见 */
 
 .backdrop::after {
     content: "";
