@@ -143,12 +143,14 @@ img {
 }
 
 .profile.page-entering,
-.music-page.page-entering {
+.music-page.page-entering,
+.travel-page.page-entering {
     animation: page-enter 460ms var(--ease) both;
 }
 
 .profile.page-leaving,
-.music-page.page-leaving {
+.music-page.page-leaving,
+.travel-page.page-leaving {
     animation: page-leave 280ms var(--ease) both;
 }
 
@@ -182,6 +184,10 @@ img {
 
 .main-frame.frame-entering {
     animation: frame-enter 460ms var(--ease) both;
+}
+
+body[data-page="travel"] .main-frame {
+    padding: clamp(20px, 3vw, 40px);
 }
 
 @keyframes frame-leave {
@@ -829,6 +835,97 @@ body.menu-collapsed .menu-foot::after {
 
 .music-page[hidden] {
     display: none !important;
+}
+
+.travel-page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    color: #342c3b;
+    text-align: center;
+}
+
+.travel-page[hidden],
+.travel-wallpaper iframe[hidden],
+.travel-status[hidden] {
+    display: none !important;
+}
+
+.travel-heading {
+    margin-bottom: 18px;
+    text-shadow: 0 1px 12px rgba(255, 255, 255, 0.72);
+}
+
+.travel-eyebrow {
+    margin: 0 0 8px;
+    color: rgba(52, 44, 59, 0.66);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+}
+
+.travel-heading h2 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 34px);
+}
+
+.travel-heading > p:last-child {
+    margin: 8px 0 0;
+    color: rgba(52, 44, 59, 0.72);
+    font-size: 14px;
+}
+
+.wallpaper-list {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.wallpaper-list button {
+    padding: 8px 14px;
+    border: 1px solid rgba(52, 44, 59, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.48);
+}
+
+.wallpaper-list button[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 4px 14px rgba(31, 41, 55, 0.12);
+}
+
+.travel-wallpaper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    border-radius: clamp(14px, 2vw, 24px);
+    background: #ede5d7;
+    box-shadow: 0 18px 48px rgba(31, 41, 55, 0.18);
+    aspect-ratio: 16 / 9;
+}
+
+.travel-wallpaper iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.travel-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: #514357;
+    font-size: 14px;
+}
+
+@media (max-width: 680px) {
+    body[data-page="travel"] .main-frame {
+        padding: 18px 14px;
+    }
 }
 
 .music-head {

@@ -7,6 +7,12 @@
 
     const homeProfile = document.querySelector(".profile");
     const musicPage = document.getElementById("musicPage");
+    const travelPage = document.getElementById("travelPage");
+    const pages = new Map([
+        ["home", homeProfile],
+        ["music", musicPage],
+        ["travel", travelPage]
+    ]);
     const bgSwitcher = document.querySelector(".bg-switcher");
     const mainFrame = document.querySelector(".main-frame");
 
@@ -58,7 +64,7 @@
     }
 
     function setPage(page) {
-        if (page !== "home" && page !== "music") return;
+        if (!pages.has(page)) return;
         if (page === body.dataset.page && !pageLock) return;
 
         if (pageLock) {
@@ -72,11 +78,15 @@
     function applyPage(page) {
         pageLock = true;
 
-        const isMusic = page === "music";
-        const nextContent = isMusic ? musicPage : homeProfile;
-        const currentContent = isMusic ? homeProfile : musicPage;
+        const previousPage = body.dataset.page;
+        const nextContent = pages.get(page);
+        const currentContent = pages.get(previousPage);
+        const isHome = page === "home";
 
         body.dataset.page = page;
+
+        if (previousPage === "travel") window.travelWallpapers.close();
+        if (page === "travel") window.travelWallpapers.open();
 
         menuItems.forEach((item) => {
             const active = item.dataset.page === page;
@@ -96,8 +106,8 @@
 
         const reveal = (didSwitch) => {
             if (bgSwitcher) {
-                bgSwitcher.hidden = isMusic;
-                bgSwitcher.style.display = isMusic ? "none" : "";
+                bgSwitcher.hidden = !isHome;
+                bgSwitcher.style.display = isHome ? "" : "none";
             }
 
             if (nextContent) {
@@ -175,7 +185,7 @@
         }
     }
 
-    [homeProfile, musicPage].forEach((page) => {
+    pages.forEach((page) => {
         page?.addEventListener("animationend", (event) => {
             if (event.animationName === "page-enter") {
                 page.classList.remove("page-entering");
@@ -193,7 +203,7 @@
         item.addEventListener("click", () => {
             const page = item.dataset.page;
 
-            if (page === "home" || page === "music") {
+            if (pages.has(page)) {
                 setPage(page);
                 return;
             }
