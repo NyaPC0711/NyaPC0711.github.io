@@ -3,7 +3,8 @@
 
     const repository = "https://cdn.jsdelivr.net/gh/NyaPC0711/Canva-html-wallpapers@main/";
     const wallpapers = [
-        { name: "Hiyori", directory: "hiyori-wallpaper" }
+        { name: "Hiyori", directory: "hiyori-wallpaper" },
+        { name: "Yomi", directory: "yomi-wallpaper" }
     ];
     const list = document.getElementById("wallpaperList");
     const frame = document.getElementById("travelWallpaper");
